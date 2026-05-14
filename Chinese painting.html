@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>「植覺測試」：遇見你的靈魂植物</title>
+    <style>
+        /* 引入思源宋體，帶來古典韻味 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&display=swap');
+
+        :root {
+            --paper-bg: #F4F0EA; /* 宣紙主色 */
+            --ink-dark: #2C2A28; /* 濃墨 */
+            --ink-light: #5C5853; /* 淡墨 */
+            --seal-red: #A32A22; /* 硃砂紅 */
+            --jade-green: #596556; /* 灰綠/竹青 */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Serif TC', 'DFKai-sb', serif;
+            color: var(--ink-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* 模擬宣紙與邊緣水墨暈染的背景 */
+            background-color: var(--paper-bg);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0,0,0,0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0,0,0,0.04) 0%, transparent 50%),
+                linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 20px 20px, 20px 20px;
+            overflow-x: hidden;
+        }
+
+        /* 裝飾性水墨山水印記 (利用純CSS與漸層繪製抽象遠山) */
+        .mountain-bg {
+            position: fixed;
+            bottom: -5vh;
+            left: -10vw;
+            width: 120vw;
+            height: 40vh;
+            background: 
+                radial-gradient(ellipse at 30% 100%, rgba(92, 88, 83, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 100%, rgba(44, 42, 40, 0.1) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #app {
+            background-color: rgba(248, 246, 240, 0.85);
+            backdrop-filter: blur(5px);
+            width: 90%;
+            max-width: 650px;
+            border-radius: 2px;
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            /* 模擬裝裱畫軸的邊框陰影 */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08), 0 5px 15px rgba(0,0,0,0.03), inset 0 0 20px rgba(0,0,0,0.02);
+            border: 1px solid rgba(0,0,0,0.05);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 古典窗櫺四角裝飾 */
+        .corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--ink-light);
+            opacity: 0.7;
+        }
+        .corner-tl { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 15px; right: 15px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 15px; left: 15px; border-right: none; border-top: none; }
+        .corner-br { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+
+        /* 標題與印章設計 */
+        .title-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 900;
+            margin: 0;
+            letter-spacing: 4px;
+            color: var(--ink-dark);
+        }
+
+        /* 硃砂印章樣式 */
+        .seal {
+            writing-mode: vertical-rl;
+            border: 2px solid var(--seal-red);
+            color: var(--seal-red);
+            padding: 6px 4px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 15px;
+            border-radius: 2px;
+            letter-spacing: 2px;
+            opacity: 0.9;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: var(--ink-light);
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+        }
+
+        /* 硃砂按鈕 (水墨風格) */
+        .btn {
+            background-color: transparent;
+            color: var(--seal-red);
+            border: 1px solid var(--seal-red);
+            padding: 12px 35px;
+            font-size: 18px;
+            font-family: 'Noto Serif TC', serif;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            letter-spacing: 3px;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+            font-weight: bold;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background-color: var(--seal-red);
+            transition: all 0.4s ease;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+        .btn:hover {
+            color: var(--paper-bg);
+            box-shadow: 0 4px 15px rgba(163, 42, 34, 0.3);
+        }
+
+        /* 題目與進度條 */
+        .question-container {
+            display: none;
+            animation: inkFadeIn 0.8s ease forwards;
+        }
+
+        .progress-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            font-size: 14px;
+            color: var(--ink-light);
+        }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 2px;
+            background-color: rgba(0,0,0,0.1);
+            margin-right: 15px;
+            position: relative;
+        }
+
+        .progress {
+            position: absolute;
+            top: -1px; left: 0;
+            height: 4px;
+            background-color: var(--jade-green);
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 35px;
+            line-height: 1.6;
+            color: var(--ink-dark);
+            text-align: left;
+            padding-left: 10px;
+            border-left: 4px solid var(--jade-green);
+        }
+
+        /* 選項設計 (模擬竹簡或宣紙卡片) */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .option {
+            background-color: transparent;
+            border: 1px solid rgba(92, 88, 83, 0.3);
+            padding: 16px 24px;
+            font-size: 17px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: 'Noto Serif TC', serif;
+            color: var(--ink-dark);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            background-color: rgba(0,0,0,0.03);
+            border-color: var(--ink-dark);
+            transform: translateX(5px);
+        }
+
+        /* 結果頁面 */
+        .result-container {
+            display: none;
+            animation: inkFadeIn 1.2s ease forwards;
+        }
+
+        .result-title {
+            font-size: 20px;
+            color: var(--ink-light);
+            letter-spacing: 2px;
+        }
+
+        .plant-name {
+            font-size: 48px;
+            color: var(--jade-green);
+            margin: 15px 0 25px 0;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .plant-desc {
+            font-size: 18px;
+            line-height: 1.8;
+            color: var(--ink-dark);
+            background: rgba(255,255,255,0.4);
+            padding: 25px;
+            border-top: 1px dashed var(--ink-light);
+            border-bottom: 1px dashed var(--ink-light);
+            text-align: left;
+            margin-bottom: 35px;
+        }
+
+        /* 水墨顯影動畫 */
+        @keyframes inkFadeIn {
+            0% { opacity: 0; filter: blur(4px); transform: scale(0.98); }
+            100% { opacity: 1; filter: blur(0); transform: scale(1); }
+        }
+
+        /* 淡出動畫用於切換 */
+        .fade-out {
+            animation: inkFadeOut 0.4s ease forwards;
+        }
+        @keyframes inkFadeOut {
+            0% { opacity: 1; filter: blur(0); }
+            100% { opacity: 0; filter: blur(2px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mountain-bg"></div>
+
+<div id="app">
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
+    <div id="start-screen">
+        <div class="title-container">
+            <h1>植覺測試</h1>
+            <div class="seal">遇見靈魂</div>
+        </div>
+        <div class="subtitle">—— 尋找你的本命植物 ——</div>
+        <p style="color: var(--ink-light); line-height: 1.8; margin-bottom: 40px; font-size: 16px;">
+            一花一世界，一葉一菩提。<br>
+            這份測驗將帶你走入內心深處的水墨庭園。<br>
+            請憑藉直覺，回答二十道情境，<br>
+            揭曉深藏於你靈魂中的草木特質。
+        </p>
+        <button class="btn" onclick="startTest()">研墨起筆</button>
+    </div>
+
+    <div id="question-screen" class="question-container">
+        <div class="progress-wrapper">
+            <div class="progress-bar">
+                <div id="progress" class="progress"></div>
+            </div>
+            <div class="progress-text"><span id="q-current">1</span> / 20</div>
+        </div>
+        <div id="question-text" class="question-text">題目載入中...</div>
+        <div id="options" class="options">
+            </div>
+    </div>
+
+    <div id="result-screen" class="result-container">
+        <div class="result-title">你靈魂深處的本命植物是</div>
+        <div id="plant-name" class="plant-name">植物名稱</div>
+        <div id="plant-desc" class="plant-desc">特質描述</div>
+        <button class="btn" onclick="location.reload()">再次測驗</button>
+    </div>
+</div>
+
+<script>
+    // 數據與之前相同
+    const plantsData = {
+        A: [
+            { name: "向日葵", desc: "樂觀積極、能量感強、相信明天。" },
+            { name: "金盞花", desc: "活力外向、勇敢表達、善於帶動氣氛。" },
+            { name: "水仙花", desc: "自信自我肯定、重視自我提升、明亮正能量。" },
+            { name: "雛菊", desc: "天真率真、容易親近、把生活過得有趣。" },
+            { name: "檸檬樹", desc: "正向動機強、樂於改善、帶來清新感。" }
+        ],
+        B: [
+            { name: "玫瑰", desc: "溫柔浪漫、有品味、懂得表達感情。" },
+            { name: "海棠", desc: "優雅但堅定、會照顧他人、情感細緻。" },
+            { name: "櫻花", desc: "溫暖細膩、重視當下、帶給人希望。" },
+            { name: "芙蓉", desc: "敏感溫柔、同理心強、對人有耐心。" },
+            { name: "金銀花", desc: "善於安撫他人、溫柔但不軟弱、帶來安心。" },
+            { name: "草莓", desc: "知足快樂、懂得享受小確幸、心地甜美。" }
+        ],
+        C: [
+            { name: "竹子", desc: "坚韌不拔、低調有目標、抗壓佳。" },
+            { name: "松樹", desc: "不輕易退縮、耐寒可靠、面對壓力穩健。" },
+            { name: "柏樹", desc: "自律自我要求高、目標導向、乾淨俐落。" },
+            { name: "薄荷", desc: "思路清晰、反應快、懂得自我提振。" },
+            { name: "薑", desc: "行動積極、敢嘗試、越來越有戰鬥力與韌性。" }
+        ],
+        D: [
+            { name: "蓮花", desc: "自我成長、越挫越強、保持高品質心性。" },
+            { name: "蘭花", desc: "高格調、慢慢來也很強、內在優雅有韌性。" },
+            { name: "橡樹", desc: "安全感、責任感強、長期主義與穩定陪伴。" },
+            { name: "楓樹", desc: "自我反思能力強、適應力高、成熟穩重。" },
+            { name: "紫羅蘭", desc: "謙遜低調、內在深厚、安靜但有韌性。" },
+            { name: "鳳梨", desc: "獨特個性、勇於嘗試、創意十足。" }
+        ]
+    };
+
+    const questions = [
+        { q: "當你早晨醒來，看到窗外陽光普照，你的第一反應通常是？", options: [ { text: "充滿動力，覺得今天會是美好的一天", type: "A" }, { text: "感到平靜，想靜靜享受這份溫暖", type: "B" }, { text: "思考今天有哪些目標需要去完成", type: "C" }, { text: "覺得生活充滿小確幸，心情很甜美", type: "B" } ] },
+        { q: "在一個熱鬧的社交聚會中，你通常扮演什麼角色？", options: [ { text: "主動帶動氣氛，讓大家都很開心", type: "A" }, { text: "安靜地待在角落，觀察並享受氛圍", type: "D" }, { text: "與志同道合的人深度交流，展現品味", type: "D" }, { text: "照顧每個人的需求，讓大家感到安心", type: "B" } ] },
+        { q: "當你面對一個突如其來的巨大挑戰或壓力時，你的反應是？", options: [ { text: "堅韌不拔，告訴自己絕對不能退縮", type: "C" }, { text: "冷靜分析，快速想出應對的策略", type: "C" }, { text: "先調整自己的情緒，尋求內心的平衡", type: "B" }, { text: "相信明天，保持樂觀去面對問題", type: "A" } ] },
+        { q: "你如何形容你對待「美」與「生活品質」的態度？", options: [ { text: "優雅且有格調，內在非常重視細節", type: "D" }, { text: "簡約乾淨，追求自律且俐落的生活", type: "C" }, { text: "感性浪漫，重視生活的儀式感", type: "B" }, { text: "自然率真，覺得有趣比華麗更重要", type: "A" } ] },
+        { q: "當身邊的朋友情緒低落尋求慰問時，你會怎麼做？", options: [ { text: "提供強大的療癒力量，安撫對方的情緒", type: "B" }, { text: "理性地幫對方分析問題，給予清晰的建議", type: "C" }, { text: "發揮同理心，耐心地傾聽與陪伴", type: "B" }, { text: "用幽默和正能量帶對方走出陰霾", type: "A" } ] },
+        { q: "在團隊合作中，你最看重的個人特質是？", options: [ { text: "責任感與穩定性，給予團隊安全感", type: "D" }, { text: "創意十足，總能提出獨特的想法", type: "D" }, { text: "效率與果斷，行動力極強", type: "C" }, { text: "寬容大方，善於化解衝突與和解", type: "B" } ] },
+        { q: "關於「自我成長」，你的看法傾向於？", options: [ { text: "越挫越勇，像在逆境中綻放的力量", type: "C" }, { text: "持續學習，不斷尋找新的希望與機會", type: "A" }, { text: "緩慢但堅定地成長，保持高質感的內涵", type: "D" }, { text: "自我反思，從每次經歷中變得更成熟", type: "D" } ] },
+        { q: "你理想中的休息方式是？", options: [ { text: "去大自然中感受平靜與安定的能量", type: "B" }, { text: "待在充滿香味或美感的個人空間裡", type: "D" }, { text: "嘗試一項新的運動或冒險挑戰", type: "A" }, { text: "與家人或親近的朋友度過溫馨時光", type: "B" } ] },
+        { q: "當你制定的計畫被打亂時，你通常會？", options: [ { text: "迅速反應，懂得自我提振並調整方向", type: "C" }, { text: "保持穩健，按照自己的步調應對變化", type: "C" }, { text: "感到些許困擾，但仍能保持禮貌與分寸", type: "D" }, { text: "接受現狀，發掘打亂計畫後的新樂趣", type: "A" } ] },
+        { q: "你如何看待自己的「獨特性」？", options: [ { text: "我喜歡與眾不同，敢於嘗試新奇事物", type: "D" }, { text: "我追求內在的深厚，不需要外界過多關注", type: "D" }, { text: "我充滿自信，非常重視自我的提升", type: "A" }, { text: "我低調但有目標，默默往自己的路前行", type: "C" } ] },
+        { q: "在處理人際關係的界線時，你是？", options: [ { text: "純淨真誠，但非常重視彼此的界線", type: "D" }, { text: "溫暖細膩，總能察覺他人的細微需求", type: "B" }, { text: "謙遜有禮，安靜地展現自己的韌性", type: "C" }, { text: "溫柔但不軟弱，懂得保護自己的能量", type: "B" } ] },
+        { q: "當你感到疲憊不堪時，什麼能讓你「清新」起來？", options: [ { text: "整理思緒，讓大腦恢復清晰", type: "C" }, { text: "正向的激勵，尋找新的改善動力", type: "A" }, { text: "一段安靜的身心平衡時光", type: "B" }, { text: "沉浸在自己熱愛的一項嗜好中", type: "D" } ] },
+        { q: "你認為一個理想的伴侶或摯友應該具備？", options: [ { text: "能提供長期穩定的陪伴與安全感", type: "D" }, { text: "懂得表達感情，浪漫且有情趣", type: "B" }, { text: "能一起成長，勇敢追求夢想", type: "A" }, { text: "誠實可靠，共事起來非常有分寸", type: "C" } ] },
+        { q: "對於「過去」與「未來」，你更傾向於？", options: [ { text: "重視當下，珍惜眼前每一刻的希望", type: "B" }, { text: "擁有強大的記憶與學習能力，不忘初衷", type: "C" }, { text: "對未來充滿冒險精神，敢於戰鬥", type: "A" }, { text: "從過去的經驗中汲取智慧，穩健前行", type: "D" } ] },
+        { q: "當你進入一個陌生的環境，你的適應方式是？", options: [ { text: "主動展現活力，讓自己快速融入", type: "A" }, { text: "觀察環境，尋找最適合自己的位置", type: "D" }, { text: "保持優雅與堅定，以自己的節奏適應", type: "C" }, { text: "帶著善意與親和力，輕鬆地與人連結", type: "B" } ] },
+        { q: "你最希望給人留下的第一印象是？", options: [ { text: "清爽、充滿正能量與清新感", type: "A" }, { text: "可靠、有責任感且值得信賴", type: "D" }, { text: "聰明、反應敏捷且行動力強", type: "C" }, { text: "知足、快樂且心地善良", type: "B" } ] },
+        { q: "在面對失敗時，你的內心獨白通常是？", options: [ { text: "這只是暫時的，明天一定有新機會", type: "A" }, { text: "分析出錯的地方，下次會做得更好", type: "C" }, { text: "雖然難過，但我會從中獲得重生力量", type: "C" }, { text: "沒關係，這是我成長道路上的養分", type: "D" } ] },
+        { q: "你如何展現你的「勇氣」？", options: [ { text: "在關鍵時刻果斷採取行動", type: "C" }, { text: "在眾人面前大膽表達自己的想法", type: "A" }, { text: "在艱難的環境中依然保持熱情與目標", type: "C" }, { text: "默默堅持自己的原則，不輕易隨波逐流", type: "D" } ] },
+        { q: "關於「情緒管理」，你的狀態比較接近？", options: [ { text: "情緒非常穩定，像平靜的湖水", type: "C" }, { text: "懂得自我排解，很快就能恢復精神", type: "A" }, { text: "雖然內心敏感，但能平靜地消化情緒", type: "B" }, { text: "總是把快樂傳染給別人，忽略負面情緒", type: "A" } ] },
+        { q: "你覺得最能代表你生命底色的詞是？", options: [ { text: "堅韌（不論風雨依然挺立）", type: "C" }, { text: "溫暖（像陽光或花朵般治癒）", type: "B" }, { text: "優雅（內外兼修的質感生活）", type: "D" }, { text: "進化（不斷改變並追求更高境界）", type: "A" } ] }
+    ];
+
+    let currentQ = 0;
+    let scores = { A: 0, B: 0, C: 0, D: 0 };
+    const qScreen = document.getElementById('question-screen');
+
+    function startTest() {
+        document.getElementById('start-screen').style.display = 'none';
+        qScreen.style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        // 移除淡出動畫，重新觸發淡入
+        qScreen.classList.remove('fade-out');
+        void qScreen.offsetWidth; // 觸發重繪
+        qScreen.style.animation = 'none';
+        setTimeout(() => qScreen.style.animation = 'inkFadeIn 0.8s ease forwards', 10);
+
+        const qData = questions[currentQ];
+        document.getElementById('q-current').innerText = currentQ + 1;
+        
+        // 進度條平滑增長
+        setTimeout(() => {
+            document.getElementById('progress').style.width = ((currentQ) / questions.length) * 100 + '%';
+        }, 100);
+        
+        document.getElementById('question-text').innerText = `${currentQ + 1}. ${qData.q}`;
+        
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        
+        qData.options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerText = opt.text;
+            btn.onclick = () => {
+                // 點擊後加入淡出動畫，延遲後再切換題目
+                qScreen.classList.add('fade-out');
+                setTimeout(() => selectOption(opt.type), 350);
+            };
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function selectOption(type) {
+        scores[type]++;
+        currentQ++;
+        
+        if (currentQ < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        qScreen.style.display = 'none';
+        document.getElementById('progress').style.width = '100%';
+        
+        let maxType = 'A';
+        let maxScore = -1;
+        for (const type in scores) {
+            if (scores[type] > maxScore) {
+                maxScore = scores[type];
+                maxType = type;
+            }
+        }
+
+        const possiblePlants = plantsData[maxType];
+        const randomPlant = possiblePlants[Math.floor(Math.random() * possiblePlants.length)];
+
+        document.getElementById('plant-name').innerText = randomPlant.name;
+        document.getElementById('plant-desc').innerHTML = `<strong style="color:var(--seal-red);">【專屬特質】</strong><br><br>${randomPlant.desc}`;
+        
+        document.getElementById('result-screen').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
